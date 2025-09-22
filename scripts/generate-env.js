@@ -3,9 +3,9 @@
 const fs = require('fs');
 const crypto = require('crypto');
 
-// Функция для генерации случайной строки
-function generateRandomString(length) {
-  return crypto.randomBytes(length).toString('hex').slice(0, length);
+// Функция для генерации случайной строки в hex формате
+function generateHexSecret(length) {
+  return crypto.randomBytes(length).toString('hex');
 }
 
 // Функция для генерации base64 строки
@@ -16,17 +16,17 @@ function generateBase64Secret() {
 // Генерация значений переменных
 const envVars = {
   // Supabase
-  SUPABASE_DB_PASSWORD: generateRandomString(32),
-  SUPABASE_ANON_KEY: generateRandomString(32),
+  SUPABASE_DB_PASSWORD: generateHexSecret(16),
+  SUPABASE_ANON_KEY: generateHexSecret(16),
   
-  // IPFS Cluster
-  CLUSTER_SECRET: generateBase64Secret(),
+  // IPFS Cluster - генерируем hex секрет без символов +/=
+  CLUSTER_SECRET: generateHexSecret(32),
   
   // IPNS
-  IPNS_KEY_NAME: 'tac-mvp-ui-' + generateRandomString(8),
+  IPNS_KEY_NAME: 'tac-mvp-ui-' + generateHexSecret(4),
   
   // Wallet Auth
-  JWT_SECRET: generateRandomString(64)
+  JWT_SECRET: generateHexSecret(32)
 };
 
 // Создание содержимого файла
@@ -38,7 +38,7 @@ for (const [key, value] of Object.entries(envVars)) {
 }
 
 // Запись в файл
-const fileName = '.env.generated';
+const fileName = '.env';
 fs.writeFileSync(fileName, envContent);
 
 console.log(`Environment variables file '${fileName}' has been generated successfully!`);

@@ -25,12 +25,9 @@ COPY --from=build /app/dist /ui-dist
 # Копируем скрипт публикации
 COPY ./scripts/publish-ui-to-ipfs.sh /publish-ui-to-ipfs.sh
 
-# Даем права на выполнение скрипту
-RUN chmod +x /publish-ui-to-ipfs.sh
-
 # Устанавливаем переменные окружения по умолчанию
 ENV CLUSTER_API_URL=http://ipfs-cluster:9094
 ENV IPNS_KEY_NAME=tac-mvp-ui
 
 # Выполняем скрипт публикации при запуске контейнера
-CMD ["/publish-ui-to-ipfs.sh"]
+CMD ["sh", "/publish-ui-to-ipfs.sh"]
