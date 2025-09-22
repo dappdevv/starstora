@@ -1,7 +1,6 @@
 import { Router, Request, Response } from 'express';
 import multer from 'multer';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { v4 as uuidv4 } from 'uuid';
 
 // Создаем клиент Supabase
 const supabaseUrl = process.env.SUPABASE_URL || '';
@@ -9,17 +8,18 @@ const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || '';
 const supabase: SupabaseClient = createClient(supabaseUrl, supabaseAnonKey);
 
 // Настройка multer для загрузки файлов в память
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 100 * 1024 * 1024 } }); // 100MB limit
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } }); // 10MB limit
 
 const router = Router();
 
 // POST /upload - загрузка файла в IPFS
-router.post('/upload', upload.single('file'), async (req: Request, res: Response) => {
+router.post('/upload', upload.single('file'), async (req: Request, res: Response): Promise<void> => {
   try {
     // Получаем файл из запроса
     const file = req.file;
     if (!file) {
-      return res.status(400).json({ error: 'No file uploaded' });
+      res.status(40).json({ error: 'No file uploaded' });
+      return;
     }
     
     // Получаем адрес пользователя из middleware
@@ -29,21 +29,24 @@ router.post('/upload', upload.single('file'), async (req: Request, res: Response
     const clusterApiUrl = process.env.CLUSTER_API_URL || 'http://localhost:9094';
     const clusterSecret = process.env.CLUSTER_SECRET || '';
     
-    const formData = new FormData();
-    formData.append('file', new Blob([file.buffer]), file.originalname);
+    // Преобразуем Buffer в Uint8Array
+    const uint8Array = new Uint8Array(file.buffer);
     
+    // Отправляем файл напрямую без использования FormData
     const clusterResponse = await fetch(`${clusterApiUrl}/add`, {
       method: 'POST',
       headers: {
-        'Authorization': `Basic ${btoa(`cluster:${clusterSecret}`)}`
+        'Authorization': `Basic ${Buffer.from(`cluster:${clusterSecret}`).toString('base64')}`,
+        'Content-Type': file.mimetype || 'application/octet-stream'
       },
-      body: formData
+      body: uint8Array
     });
     
     if (!clusterResponse.ok) {
       const errorText = await clusterResponse.text();
       console.error('IPFS Cluster error:', errorText);
-      return res.status(500).json({ error: 'Failed to upload file to IPFS Cluster' });
+      res.status(500).json({ error: 'Failed to upload file to IPFS Cluster' });
+      return;
     }
     
     const clusterResult = await clusterResponse.json();
@@ -54,7 +57,6 @@ router.post('/upload', upload.single('file'), async (req: Request, res: Response
       .from('uploads')
       .insert([
         {
-          id: uuidv4(),
           cid: cid,
           filename: file.originalname,
           size: file.size,
@@ -66,7 +68,8 @@ router.post('/upload', upload.single('file'), async (req: Request, res: Response
     
     if (error) {
       console.error('Supabase error:', error);
-      return res.status(500).json({ error: 'Failed to save file info to database' });
+      res.status(500).json({ error: 'Failed to save file info to database' });
+      return;
     }
     
     res.json({
@@ -82,7 +85,7 @@ router.post('/upload', upload.single('file'), async (req: Request, res: Response
 });
 
 // GET / - получение списка файлов пользователя
-router.get('/', async (req: Request, res: Response) => {
+router.get('/', async (req: Request, res: Response): Promise<void> => {
   try {
     // Получаем адрес пользователя из middleware
     const userAddress = (req as any).user.address;
@@ -96,7 +99,8 @@ router.get('/', async (req: Request, res: Response) => {
     
     if (error) {
       console.error('Supabase error:', error);
-      return res.status(500).json({ error: 'Failed to fetch files from database' });
+      res.status(500).json({ error: 'Failed to fetch files from database' });
+      return;
     }
     
     res.json(data);
@@ -107,11 +111,12 @@ router.get('/', async (req: Request, res: Response) => {
 });
 
 // GET /:cid - получение файла по CID
-router.get('/:cid', async (req: Request, res: Response) => {
+router.get('/:cid', async (req: Request, res: Response): Promise<void> => {
   try {
     const cid = req.params.cid;
     if (!cid) {
-      return res.status(400).json({ error: 'CID is required' });
+      res.status(400).json({ error: 'CID is required' });
+      return;
     }
     
     // Получаем адрес пользователя из middleware
@@ -126,7 +131,8 @@ router.get('/:cid', async (req: Request, res: Response) => {
       .single();
     
     if (error || !data) {
-      return res.status(404).json({ error: 'File not found' });
+      res.status(404).json({ error: 'File not found' });
+      return;
     }
     
     // Получаем файл из IPFS Cluster
@@ -136,7 +142,8 @@ router.get('/:cid', async (req: Request, res: Response) => {
     if (!clusterResponse.ok) {
       const errorText = await clusterResponse.text();
       console.error('IPFS Cluster error:', errorText);
-      return res.status(500).json({ error: 'Failed to fetch file from IPFS Cluster' });
+      res.status(500).json({ error: 'Failed to fetch file from IPFS Cluster' });
+      return;
     }
     
     // Устанавливаем заголовки для файла
@@ -144,7 +151,8 @@ router.get('/:cid', async (req: Request, res: Response) => {
     res.setHeader('Content-Disposition', `inline; filename="${data.filename}"`);
     
     // Отправляем файл клиенту
-    clusterResponse.body?.pipeTo(res as any);
+    const buffer = await clusterResponse.arrayBuffer();
+    res.send(Buffer.from(buffer));
   } catch (error) {
     console.error('Get file error:', error);
     res.status(500).json({ error: 'Internal server error' });
@@ -152,11 +160,12 @@ router.get('/:cid', async (req: Request, res: Response) => {
 });
 
 // DELETE /:cid - удаление файла по CID
-router.delete('/:cid', async (req: Request, res: Response) => {
+router.delete('/:cid', async (req: Request, res: Response): Promise<void> => {
   try {
     const cid = req.params.cid;
     if (!cid) {
-      return res.status(400).json({ error: 'CID is required' });
+      res.status(400).json({ error: 'CID is required' });
+      return;
     }
     
     // Получаем адрес пользователя из middleware
@@ -171,7 +180,8 @@ router.delete('/:cid', async (req: Request, res: Response) => {
       .single();
     
     if (error || !data) {
-      return res.status(404).json({ error: 'File not found' });
+      res.status(404).json({ error: 'File not found' });
+      return;
     }
     
     // Удаляем запись из Supabase
@@ -182,7 +192,8 @@ router.delete('/:cid', async (req: Request, res: Response) => {
     
     if (deleteError) {
       console.error('Supabase delete error:', deleteError);
-      return res.status(500).json({ error: 'Failed to delete file from database' });
+      res.status(500).json({ error: 'Failed to delete file from database' });
+      return;
     }
     
     // Отправляем команду на удаление из IPFS Cluster

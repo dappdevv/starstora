@@ -9,12 +9,13 @@ const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || '';
 const supabase: SupabaseClient = createClient(supabaseUrl, supabaseAnonKey);
 
 // Middleware для проверки аутентификации
-export const authMiddleware = async (req: Request, res: Response, next: NextFunction) => {
+export const authMiddleware = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     // Получаем токен из заголовка Authorization
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return res.status(401).json({ error: 'Missing or invalid authorization header' });
+      res.status(401).json({ error: 'Missing or invalid authorization header' });
+      return;
     }
     
     const token = authHeader.substring(7); // Убираем "Bearer "
@@ -25,7 +26,8 @@ export const authMiddleware = async (req: Request, res: Response, next: NextFunc
     // Проверяем, что пользователь существует в Supabase
     const { data: user, error } = await supabase.auth.admin.getUserById(decoded.address);
     if (error || !user) {
-      return res.status(401).json({ error: 'Invalid token' });
+      res.status(401).json({ error: 'Invalid token' });
+      return;
     }
     
     // Добавляем информацию о пользователе в запрос
@@ -34,6 +36,6 @@ export const authMiddleware = async (req: Request, res: Response, next: NextFunc
     next();
   } catch (error) {
     console.error('Auth error:', error);
-    return res.status(401).json({ error: 'Invalid token' });
+    res.status(401).json({ error: 'Invalid token' });
   }
 };

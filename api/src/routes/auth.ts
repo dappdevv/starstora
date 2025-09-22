@@ -11,19 +11,21 @@ const supabase: SupabaseClient = createClient(supabaseUrl, supabaseAnonKey);
 const router = Router();
 
 // POST /login - аутентификация через подпись кошелька Ethereum
-router.post('/login', async (req: Request, res: Response) => {
+router.post('/login', async (req: Request, res: Response): Promise<void> => {
   try {
     const { address, signature, message } = req.body;
     
     // Проверяем обязательные поля
     if (!address || !signature || !message) {
-      return res.status(400).json({ error: 'Missing required fields: address, signature, message' });
+      res.status(400).json({ error: 'Missing required fields: address, signature, message' });
+      return;
     }
     
     // Проверяем подпись
     const recoveredAddress = ethers.verifyMessage(message, signature);
     if (recoveredAddress.toLowerCase() !== address.toLowerCase()) {
-      return res.status(401).json({ error: 'Invalid signature' });
+      res.status(401).json({ error: 'Invalid signature' });
+      return;
     }
     
     // Создаем или получаем пользователя в Supabase
@@ -38,7 +40,8 @@ router.post('/login', async (req: Request, res: Response) => {
       
       if (createError) {
         console.error('Error creating user:', createError);
-        return res.status(500).json({ error: 'Failed to create user' });
+        res.status(500).json({ error: 'Failed to create user' });
+        return;
       }
       
       user = newUser;

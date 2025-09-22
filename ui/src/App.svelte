@@ -1,4 +1,4 @@
-<script lang="ts">
+<script>
  import { onMount } from 'svelte';
   import { BrowserProvider } from 'ethers';
 
@@ -6,8 +6,8 @@
   let isConnected = false;
   let userAddress = '';
   let token = '';
-  let files: any[] = [];
-  let selectedFile: File | null = null;
+  let files = [];
+  let selectedFile = null;
   let uploadStatus = '';
   let error = '';
 
@@ -26,7 +26,7 @@
       userAddress = accounts[0];
       isConnected = true;
     } catch (err) {
-      error = 'Failed to connect wallet: ' + (err as Error).message;
+      error = 'Failed to connect wallet: ' + err.message;
       console.error('Wallet connection error:', err);
     }
   }
@@ -73,7 +73,7 @@
       // Загружаем список файлов
       await loadFiles();
     } catch (err) {
-      error = 'Login failed: ' + (err as Error).message;
+      error = 'Login failed: ' + err.message;
       console.error('Login error:', err);
     }
   }
@@ -94,14 +94,14 @@
 
       files = await response.json();
     } catch (err) {
-      error = 'Failed to load files: ' + (err as Error).message;
+      error = 'Failed to load files: ' + err.message;
       console.error('Load files error:', err);
     }
   }
 
   // Обработка выбора файла
-  function handleFileSelect(event: Event) {
-    const input = event.target as HTMLInputElement;
+  function handleFileSelect(event) {
+    const input = event.target;
     if (input.files && input.files.length > 0) {
       selectedFile = input.files[0];
     }
@@ -139,13 +139,13 @@
       await loadFiles();
     } catch (err) {
       uploadStatus = '';
-      error = 'Upload failed: ' + (err as Error).message;
+      error = 'Upload failed: ' + err.message;
       console.error('Upload error:', err);
     }
   }
 
   // Скачивание файла
-  async function downloadFile(cid: string, filename: string) {
+  async function downloadFile(cid, filename) {
     try {
       error = '';
       const response = await fetch(`./files/${cid}`, {
@@ -169,13 +169,13 @@
       document.body.removeChild(a);
       window.URL.revokeObjectURL(url);
     } catch (err) {
-      error = 'Download failed: ' + (err as Error).message;
+      error = 'Download failed: ' + err.message;
       console.error('Download error:', err);
     }
   }
 
   // Удаление файла
-  async function deleteFile(cid: string) {
+  async function deleteFile(cid) {
     try {
       error = '';
       const response = await fetch(`./files/${cid}`, {
@@ -192,7 +192,7 @@
       // Обновляем список файлов
       await loadFiles();
     } catch (err) {
-      error = 'Delete failed: ' + (err as Error).message;
+      error = 'Delete failed: ' + err.message;
       console.error('Delete error:', err);
     }
   }

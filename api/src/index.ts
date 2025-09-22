@@ -11,7 +11,7 @@ dotenv.config();
 
 // Создаем Express приложение
 const app = express();
-const PORT = process.env.PORT || 300;
+const PORT = process.env.PORT || 3000;
 
 // Middleware
 app.use(helmet()); // Добавляем заголовки безопасности
@@ -30,7 +30,7 @@ app.get('/', (req, res) => {
 
 // Обработка 404
 app.use('*', (req, res) => {
- res.status(404).json({ error: 'Route not found' });
+  res.status(404).json({ error: 'Route not found' });
 });
 
 // Глобальная обработка ошибок
