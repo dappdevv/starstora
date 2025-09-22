@@ -13,7 +13,7 @@ services:
       - ./supabase-data:/var/lib/postgresql/data
 
   kong:
-    image: supabase/kong:2.8.1
+    image: kong:2.8.1
     depends_on:
       - supabase
     ports:
@@ -27,7 +27,7 @@ services:
 
   # IPFS Cluster
   ipfs-cluster:
-    image: ipfscluster/ipfs-cluster:latest
+    image: ipfs/ipfs-cluster:latest
     ports:
       - "9094:9094"   # Cluster HTTP API
       - "9096:9096"   # Cluster IPFS Proxy
