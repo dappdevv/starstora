@@ -1,0 +1,70 @@
+version: '3.8'
+
+services:
+  # Supabase (локальная база + Auth)
+  supabase:
+    image: supabase/postgres:15.1.0.89
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_PASSWORD: ${SUPABASE_DB_PASSWORD}
+      POSTGRES_DB: postgres
+    volumes:
+      - ./supabase-data:/var/lib/postgresql/data
+
+  kong:
+    image: supabase/kong:2.8.1
+    depends_on:
+      - supabase
+    ports:
+      - "8000:8000"  # API Gateway
+    environment:
+      KONG_DATABASE: postgres
+      KONG_PG_HOST: supabase
+      KONG_DECLARATIVE_CONFIG: /etc/kong/kong.yml
+    volumes:
+      - ./kong-config:/etc/kong
+
+  # IPFS Cluster
+  ipfs-cluster:
+    image: ipfscluster/ipfs-cluster:latest
+    ports:
+      - "9094:9094"   # Cluster HTTP API
+      - "9096:9096"   # Cluster IPFS Proxy
+    volumes:
+      - ./cluster-data:/data
+      - ./cluster-config:/config
+    environment:
+      - CLUSTER_SECRET=${CLUSTER_SECRET}
+      - CLUSTER_CONFIG_PATH=/config/ipfs-cluster.json
+
+  # REST API Server (Node.js)
+  api-server:
+    build: ./api
+    ports:
+      - "3000:3000"
+    depends_on:
+      - supabase
+      - ipfs-cluster
+      - kong
+    environment:
+      - SUPABASE_URL=http://kong:8000
+      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
+      - CLUSTER_API_URL=http://ipfs-cluster:9094
+      - IPNS_KEY_NAME=${IPNS_KEY_NAME}
+      - JWT_SECRET=${JWT_SECRET}
+    volumes:
+      - ./api/src:/app/src
+
+  # Svelte UI (сборка + авто-деплой в IPFS)
+  ui-builder:
+    build: ./ui
+    depends_on:
+      - api-server
+      - ipfs-cluster
+    environment:
+      - CLUSTER_API_URL=http://ipfs-cluster:9094
+      - IPNS_KEY_NAME=${IPNS_KEY_NAME}
+    volumes:
+      - ./ui/src:/app/src
+      - ./ui/dist:/app/dist

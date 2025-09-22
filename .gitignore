@@ -1,0 +1,70 @@
+# Зависимости Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+# Файлы сборки и разработки
+dist/
+build/
+.out/
+.next/
+.nuxt/
+
+# Файлы среды
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Логи
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+logs/
+*.log
+
+# Runtime data
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# Каталоги данных
+data/
+.cluster-data/
+.ipfs-data/
+
+# Файлы Docker
+docker-compose.override.yml
+.docker/
+
+# VS Code
+.vscode/
+
+# Mac OS
+.DS_Store
+
+# Windows
+Thumbs.db
+
+# IDE
+.idea/
+*.swp
+*.swo
+
+# Тесты
+coverage/
+.nyc_output/
+
+# Типы TypeScript
+*.tsbuildinfo
+
+# Svelte
+.svelte-kit/
+
+# Vite
+.vite/
