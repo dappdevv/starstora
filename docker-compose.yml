@@ -36,7 +36,6 @@ services:
       - ./cluster-config:/config
     environment:
       - CLUSTER_SECRET=${CLUSTER_SECRET}
-      - CLUSTER_CONFIG_PATH=/config/ipfs-cluster.json
 
   # REST API Server (Node.js)
   api-server:
@@ -56,15 +55,40 @@ services:
     volumes:
       - ./api/src:/app/src
 
-  # Svelte UI (сборка + авто-деплой в IPFS)
-  ui-builder:
-    build: ./ui
+  # Svelte UI (разработка)
+  ui-dev:
+    build:
+      context: ./ui
+      target: dev
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./ui/src:/app/src
+      - ./ui/public:/app/public
+      - /app/node_modules
+    environment:
+      - VITE_API_URL=http://localhost:3000
+
+  # Svelte UI (production)
+  ui-prod:
+    build:
+      context: ./ui
+      target: prod
+    ports:
+      - "8081:80"
+    depends_on:
+      - api-server
+    environment:
+      - VITE_API_URL=http://localhost:3000
+
+  # Svelte UI (публикация в IPFS)
+  ui-publish:
+    build:
+      context: ./ui
+      target: publish
     depends_on:
       - api-server
       - ipfs-cluster
     environment:
       - CLUSTER_API_URL=http://ipfs-cluster:9094
       - IPNS_KEY_NAME=${IPNS_KEY_NAME}
-    volumes:
-      - ./ui/src:/app/src
-      - ./ui/dist:/app/dist
