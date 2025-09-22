@@ -21,12 +21,29 @@ if [ -z "$IPNS_KEY_NAME" ]; then
   exit 1
 fi
 
+# Проверяем наличие утилиты curl
+if ! command -v curl >/dev/null 2>&1; then
+  echo "Error: curl is not installed"
+  exit 1
+fi
+
 # Добавляем файлы в IPFS Cluster
 echo "Adding files to IPFS Cluster..."
-CID=$(curl -s -X POST -F "file=@/ui-dist/index.html" "$CLUSTER_API_URL/add" | jq -r '.cid')
+# Используем простой способ добавления файлов без jq
+RESPONSE=$(curl -s -X POST -H "Content-Type: multipart/form-data" -F "file=@/ui-dist/index.html" "$CLUSTER_API_URL/add")
 
-if [ -z "$CID" ] || [ "$CID" = "null" ]; then
-  echo "Error: Failed to add files to IPFS Cluster"
+# Проверяем, что ответ не пустой
+if [ -z "$RESPONSE" ]; then
+  echo "Error: Empty response from IPFS Cluster"
+  exit 1
+fi
+
+# Извлекаем CID из ответа (предполагаем, что он в формате JSON)
+CID=$(echo "$RESPONSE" | grep -o '"cid":"[^"]*"' | head -1 | cut -d'"' -f4)
+
+if [ -z "$CID" ]; then
+  echo "Error: Failed to extract CID from IPFS Cluster response"
+  echo "Response: $RESPONSE"
   exit 1
 fi
 
@@ -36,8 +53,10 @@ echo "Files added to IPFS with CID: $CID"
 echo "Publishing to IPNS..."
 IPNS_RESPONSE=$(curl -s -X POST "$CLUSTER_API_URL/ipns/publish?arg=$CID&key=$IPNS_KEY_NAME")
 
+# Проверяем результат публикации в IPNS
 if [ $? -ne 0 ]; then
   echo "Error: Failed to publish to IPNS"
+  echo "Response: $IPNS_RESPONSE"
   exit 1
 fi
 
