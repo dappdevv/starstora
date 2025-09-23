@@ -17,13 +17,23 @@ services:
     depends_on:
       - supabase
     ports:
-      - "8000:8000"  # API Gateway
+      - "800:8000"  # API Gateway
     environment:
       KONG_DATABASE: postgres
       KONG_PG_HOST: supabase
       KONG_DECLARATIVE_CONFIG: /etc/kong/kong.yml
     volumes:
       - ./kong-config:/etc/kong
+
+  # IPFS node (требуется для работы IPFS Cluster)
+  ipfs:
+    image: ipfs/kubo:latest
+    ports:
+      - "4001:4001"  # swarm
+      - "5001:5001"  # API
+      - "8080:8080"  # gateway
+    volumes:
+      - ./ipfs-data:/data/ipfs
 
   # IPFS Cluster
   ipfs-cluster:
@@ -36,6 +46,9 @@ services:
       - ./cluster-config:/config
     environment:
       - CLUSTER_SECRET=${CLUSTER_SECRET}
+      - IPFS_API=http://ipfs:5001
+    depends_on:
+      - ipfs
 
   # REST API Server (Node.js)
   api-server:
@@ -54,32 +67,6 @@ services:
       - JWT_SECRET=${JWT_SECRET}
     volumes:
       - ./api/src:/app/src
-
-  # Svelte UI (разработка)
-  ui-dev:
-    build:
-      context: ./ui
-      target: dev
-    ports:
-      - "8080:8080"
-    volumes:
-      - ./ui/src:/app/src
-      - ./ui/public:/app/public
-      - /app/node_modules
-    environment:
-      - VITE_API_URL=http://localhost:3000
-
-  # Svelte UI (production)
-  ui-prod:
-    build:
-      context: ./ui
-      target: prod
-    ports:
-      - "8081:80"
-    depends_on:
-      - api-server
-    environment:
-      - VITE_API_URL=http://localhost:3000
 
   # Svelte UI (публикация в IPFS)
   ui-publish:

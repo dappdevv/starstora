@@ -1,0 +1,40 @@
+=============== Sep 23, 2025 (UTC) ===============
+09:36:46.634906 log@legend F·NumFile S·FileSize N·Entry C·BadEntry B·BadBlock Ke·KeyError D·DroppedEntry L·Level Q·SeqNum T·TimeElapsed
+09:36:46.638838 db@open opening
+09:36:46.642741 version@stat F·[] S·0B[] Sc·[]
+09:36:46.644753 db@janitor F·2 G·0
+09:36:46.644847 db@open done T·5.920487ms
+09:36:46.670321 db@close closing
+09:36:46.670488 db@close done T·121.139µs
+=============== Sep 23, 2025 (UTC) ===============
+09:36:46.726629 log@legend F·NumFile S·FileSize N·Entry C·BadEntry B·BadBlock Ke·KeyError D·DroppedEntry L·Level Q·SeqNum T·TimeElapsed
+09:36:46.727162 version@stat F·[] S·0B[] Sc·[]
+09:36:46.727286 db@open opening
+09:36:46.727443 journal@recovery F·1
+09:36:46.730879 journal@recovery recovering @1
+09:36:46.734241 memdb@flush created L0@2 N·6 S·1KiB "/F5..7XQ,v6":"/pi..rty,v1"
+09:36:46.734666 version@stat F·[1] S·1KiB[1KiB] Sc·[0.25]
+09:36:46.744343 db@janitor F·3 G·0
+09:36:46.744374 db@open done T·16.970022ms
+09:36:46.746773 db@close closing
+09:36:46.746874 db@close done T·74.179µs
+=============== Sep 23, 2025 (UTC) ===============
+09:36:46.804584 log@legend F·NumFile S·FileSize N·Entry C·BadEntry B·BadBlock Ke·KeyError D·DroppedEntry L·Level Q·SeqNum T·TimeElapsed
+09:36:46.804811 version@stat F·[1] S·1KiB[1KiB] Sc·[0.25]
+09:36:46.804845 db@open opening
+09:36:46.804921 journal@recovery F·1
+09:36:46.811769 journal@recovery recovering @3
+09:36:46.812185 version@stat F·[1] S·1KiB[1KiB] Sc·[0.25]
+09:36:46.817819 db@janitor F·3 G·0
+09:36:46.817851 db@open done T·12.991817ms
+09:36:46.820224 db@close closing
+09:36:46.820322 db@close done T·90.893µs
+=============== Sep 23, 2025 (UTC) ===============
+09:36:46.914562 log@legend F·NumFile S·FileSize N·Entry C·BadEntry B·BadBlock Ke·KeyError D·DroppedEntry L·Level Q·SeqNum T·TimeElapsed
+09:36:46.914762 version@stat F·[1] S·1KiB[1KiB] Sc·[0.25]
+09:36:46.914784 db@open opening
+09:36:46.914836 journal@recovery F·1
+09:36:46.917522 journal@recovery recovering @5
+09:36:46.918748 version@stat F·[1] S·1KiB[1KiB] Sc·[0.25]
+09:36:46.945728 db@janitor F·3 G·0
+09:36:46.945766 db@open done T·30.969641ms
